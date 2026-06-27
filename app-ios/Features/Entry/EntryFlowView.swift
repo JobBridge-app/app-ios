@@ -12,6 +12,7 @@ struct EntryFlowView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
     @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var sessionStore: JobBridgeSessionStore
 
     @StateObject private var model = EntryFlowModel()
     @FocusState private var focusedField: EntryFlowModel.LoginField?
@@ -47,9 +48,17 @@ struct EntryFlowView: View {
 
     private var loginAlertBinding: Binding<Bool> {
         Binding(
-            get: { model.showsLoginAlert },
-            set: { model.showsLoginAlert = $0 }
+            get: { sessionStore.authenticationErrorMessage != nil },
+            set: { isPresented in
+                if !isPresented {
+                    sessionStore.clearAuthenticationError()
+                }
+            }
         )
+    }
+
+    private var loginPrimaryTitle: LocalizedStringKey {
+        sessionStore.isAuthenticating ? "Anmelden..." : "Anmelden"
     }
 
     var body: some View {
@@ -91,10 +100,11 @@ struct EntryFlowView: View {
         .ignoresSafeArea()
         .sensoryFeedback(.selection, trigger: model.stage)
         .sensoryFeedback(.selection, trigger: model.selectedRoute)
-        .alert("Demo-Anmeldung", isPresented: loginAlertBinding) {
+        .sensoryFeedback(.success, trigger: sessionStore.isSignedIn)
+        .alert("Anmeldung fehlgeschlagen", isPresented: loginAlertBinding) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text("Die Backend-Anbindung für die Anmeldung bauen wir im nächsten Schritt. Der Screen und die Interaktion sind bereits als native App-Struktur vorbereitet.")
+            Text(sessionStore.authenticationErrorMessage ?? "Bitte versuche es erneut.")
         }
         .animation(stageAnimation, value: model.selectedRoute)
         .onChange(of: model.stage) { _, newStage in
@@ -195,9 +205,9 @@ struct EntryFlowView: View {
                 secondaryAction: {
                     transition(to: .routeSelection, direction: .backward)
                 },
-                primaryTitle: "Anmelden",
+                primaryTitle: loginPrimaryTitle,
                 primaryAction: submitLogin,
-                primaryEnabled: model.isLoginEnabled
+                primaryEnabled: model.isLoginEnabled && !sessionStore.isAuthenticating
             )
 
         case .registerPlaceholder:
@@ -220,8 +230,16 @@ struct EntryFlowView: View {
     }
 
     private func submitLogin() {
+        guard model.isLoginEnabled, !sessionStore.isAuthenticating else { return }
+
         focusedField = nil
-        model.submitLogin()
+
+        Task {
+            await sessionStore.signIn(
+                email: model.email,
+                password: model.password
+            )
+        }
     }
 
     private func transition(to stage: EntryFlowModel.Stage, direction: TransitionDirection) {
@@ -304,16 +322,19 @@ private struct EntryFlowLayout {
 #Preview("Dark") {
     EntryFlowView()
         .preferredColorScheme(.dark)
+        .environmentObject(JobBridgeSessionStore())
 }
 
 #Preview("Light") {
     EntryFlowView()
         .preferredColorScheme(.light)
+        .environmentObject(JobBridgeSessionStore())
 }
 
 #Preview("Accessibility") {
     EntryFlowView()
         .preferredColorScheme(.dark)
         .environment(\.dynamicTypeSize, .accessibility2)
+        .environmentObject(JobBridgeSessionStore())
 }
 #endif

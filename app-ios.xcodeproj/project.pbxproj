@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		7A4E6B0A2F72C5B000C9A1D0 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 7A4E6B092F72C5B000C9A1D0 /* Supabase */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		25ADEF502F7173580066AF69 /* app-ios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "app-ios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7A4E6B0A2F72C5B000C9A1D0 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +70,7 @@
 			);
 			name = "app-ios";
 			packageProductDependencies = (
+				7A4E6B092F72C5B000C9A1D0 /* Supabase */,
 			);
 			productName = "app-ios";
 			productReference = 25ADEF502F7173580066AF69 /* app-ios.app */;
@@ -94,6 +100,9 @@
 			);
 			mainGroup = 25ADEF472F7173580066AF69;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7A4E6B082F72C5B000C9A1D0 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 25ADEF512F7173580066AF69 /* Products */;
 			projectDirPath = "";
@@ -355,6 +364,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7A4E6B082F72C5B000C9A1D0 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.48.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7A4E6B092F72C5B000C9A1D0 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A4E6B082F72C5B000C9A1D0 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 25ADEF482F7173580066AF69 /* Project object */;
 }

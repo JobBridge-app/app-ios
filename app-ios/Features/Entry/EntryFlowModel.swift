@@ -33,7 +33,6 @@ final class EntryFlowModel: ObservableObject {
     @Published var password = ""
     @Published var isPasswordRevealed = false
     @Published var movingForward = true
-    @Published var showsLoginAlert = false
 
     var isLoginEnabled: Bool {
         !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !password.isEmpty
@@ -62,10 +61,5 @@ final class EntryFlowModel: ObservableObject {
     func goBackward(to stage: Stage) {
         movingForward = false
         self.stage = stage
-    }
-
-    func submitLogin() {
-        guard isLoginEnabled else { return }
-        showsLoginAlert = true
     }
 }
