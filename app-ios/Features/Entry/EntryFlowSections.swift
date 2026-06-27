@@ -37,7 +37,7 @@ struct EntryFlowHeader: View {
                 EntryHeaderTextGroup(
                     palette: palette,
                     title: "JobBridge",
-                    subtitle: "Sichere Taschengeldjobs zwischen Jugendlichen und Auftraggebern.",
+                    subtitle: "Sichere Taschengeldjobs. Klare Aufträge. Verifizierte Auftraggeber.",
                     metrics: metrics
                 )
                 .transition(stageTransition)
@@ -61,7 +61,7 @@ struct EntryFlowHeader: View {
                 EntryHeaderTextGroup(
                     palette: palette,
                     title: "Konto erstellen",
-                    subtitle: "Aktuell noch nicht direkt in der App möglich.",
+                    subtitle: "Starte deine Registrierung sicher im JobBridge-Bereich.",
                     metrics: metrics
                 )
                 .transition(stageTransition)
@@ -195,7 +195,7 @@ private struct WelcomeStageSection: View {
 
     var body: some View {
         VStack(alignment: .center, spacing: 8) {
-            Text("Plattform mit verifizierten Aufgaben, klaren Schritten und seniorenfreundlicher Bedienung.")
+            Text("Finde passende Aufgaben in deiner Nähe und behalte Anmeldung, Status und Kommunikation an einem Ort.")
                 .font(.title3.weight(.medium))
                 .foregroundStyle(palette.secondaryText)
                 .lineSpacing(2)
@@ -217,7 +217,7 @@ private struct RouteSelectionStageSection: View {
             EntrySelectionCard(
                 palette: palette,
                 title: "Ich bin neu hier",
-                subtitle: "Ich möchte ein neues Konto erstellen.",
+                subtitle: "Ich möchte ein JobBridge-Konto erstellen.",
                 isSelected: selectedRoute == .newAccount
             ) {
                 onSelect(.newAccount)
@@ -226,7 +226,7 @@ private struct RouteSelectionStageSection: View {
             EntrySelectionCard(
                 palette: palette,
                 title: "Ich war schon hier",
-                subtitle: "Ich habe bereits ein Konto.",
+                subtitle: "Ich möchte mich mit meinem Konto anmelden.",
                 isSelected: selectedRoute == .existingAccount
             ) {
                 onSelect(.existingAccount)
@@ -308,7 +308,8 @@ private struct LoginStageSection: View {
                     Image(systemName: model.isPasswordRevealed ? "eye.slash.fill" : "eye.fill")
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(palette.secondaryText)
-                        .frame(width: 34, height: 34)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(model.isPasswordRevealed ? "Passwort verbergen" : "Passwort anzeigen")
@@ -322,7 +323,7 @@ private struct RegisterPlaceholderStageSection: View {
 
     var body: some View {
         VStack(alignment: .center, spacing: 18) {
-            Text("Nutze dafür kurz die Website. Danach kannst du dich hier in der App anmelden.")
+            Text("Wir öffnen dafür den sicheren JobBridge-Bereich. Danach kannst du dich hier direkt anmelden.")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(palette.primaryText)
                 .multilineTextAlignment(.center)

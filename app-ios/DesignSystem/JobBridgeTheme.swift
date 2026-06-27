@@ -11,44 +11,8 @@ struct JobBridgeBackdrop: View {
     let palette: JobBridgePalette
 
     var body: some View {
-        ZStack {
-            Rectangle()
-                .fill(palette.backgroundBase)
-
-            MeshGradient(
-                width: 3,
-                height: 3,
-                points: [
-                    SIMD2<Float>(0.0, 0.0), SIMD2<Float>(0.48, 0.02), SIMD2<Float>(1.0, 0.0),
-                    SIMD2<Float>(0.03, 0.52), SIMD2<Float>(0.54, 0.44), SIMD2<Float>(0.98, 0.50),
-                    SIMD2<Float>(0.0, 1.0), SIMD2<Float>(0.48, 0.98), SIMD2<Float>(1.0, 1.0)
-                ],
-                colors: palette.meshColors,
-                background: palette.backgroundBase
-            )
-
-            Circle()
-                .fill(palette.accent.opacity(palette.isDarkMode ? 0.18 : 0.12))
-                .frame(width: 360, height: 360)
-                .blur(radius: 84)
-                .offset(x: -120, y: -210)
-
-            Circle()
-                .fill(palette.highlight.opacity(palette.isDarkMode ? 0.10 : 0.05))
-                .frame(width: 420, height: 420)
-                .blur(radius: 120)
-                .offset(x: 92, y: 250)
-
-            LinearGradient(
-                colors: [
-                    Color.black.opacity(palette.isDarkMode ? 0.24 : 0.03),
-                    Color.clear,
-                    Color.black.opacity(palette.isDarkMode ? 0.32 : 0.06)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
+        Rectangle()
+            .fill(palette.backgroundBase)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -58,66 +22,36 @@ struct JobBridgePalette {
 
     var isDarkMode: Bool { colorScheme == .dark }
 
+    var brandBlue: Color {
+        Color(red: 0.063, green: 0.404, blue: 0.996)
+    }
+
     var accent: Color {
-        Color(red: 0.22, green: 0.49, blue: 0.98)
+        brandBlue
     }
 
     var highlight: Color {
-        isDarkMode
-            ? Color(red: 0.54, green: 0.71, blue: 1.0)
-            : Color(red: 0.56, green: 0.74, blue: 1.0)
+        brandBlue
     }
 
     var selectionAccent: Color {
-        isDarkMode
-            ? Color(red: 0.20, green: 0.82, blue: 0.96)
-            : Color(red: 0.16, green: 0.72, blue: 0.92)
+        brandBlue
     }
 
     var backgroundBase: Color {
-        isDarkMode
-            ? Color(red: 0.03, green: 0.04, blue: 0.08)
-            : Color(red: 0.93, green: 0.95, blue: 0.98)
-    }
-
-    var meshColors: [Color] {
-        if isDarkMode {
-            return [
-                Color(red: 0.04, green: 0.05, blue: 0.09),
-                Color(red: 0.08, green: 0.10, blue: 0.16),
-                Color(red: 0.03, green: 0.04, blue: 0.07),
-                Color(red: 0.07, green: 0.10, blue: 0.20),
-                Color(red: 0.11, green: 0.15, blue: 0.26),
-                Color(red: 0.05, green: 0.07, blue: 0.13),
-                Color(red: 0.04, green: 0.05, blue: 0.09),
-                Color(red: 0.07, green: 0.09, blue: 0.16),
-                Color(red: 0.03, green: 0.04, blue: 0.08)
-            ]
-        }
-
-        return [
-            Color(red: 0.96, green: 0.97, blue: 1.00),
-            Color(red: 0.90, green: 0.94, blue: 1.00),
-            Color(red: 0.98, green: 0.99, blue: 1.00),
-            Color(red: 0.92, green: 0.95, blue: 1.00),
-            Color(red: 0.86, green: 0.92, blue: 1.00),
-            Color(red: 0.95, green: 0.97, blue: 1.00),
-            Color(red: 0.97, green: 0.98, blue: 1.00),
-            Color(red: 0.91, green: 0.95, blue: 1.00),
-            Color(red: 0.98, green: 0.99, blue: 1.00)
-        ]
+        isDarkMode ? .black : .white
     }
 
     var shellFill: LinearGradient {
         LinearGradient(
             colors: isDarkMode
                 ? [
-                    Color(red: 0.17, green: 0.19, blue: 0.25),
-                    Color(red: 0.13, green: 0.15, blue: 0.21)
+                    Color(red: 0.15, green: 0.17, blue: 0.23).opacity(0.94),
+                    Color(red: 0.10, green: 0.12, blue: 0.18).opacity(0.92)
                 ]
                 : [
-                    Color(red: 0.99, green: 0.995, blue: 1.0).opacity(0.96),
-                    Color(red: 0.94, green: 0.96, blue: 0.99).opacity(0.94)
+                    Color.white.opacity(0.88),
+                    Color(red: 0.95, green: 0.97, blue: 1.0).opacity(0.82)
                 ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
@@ -143,7 +77,7 @@ struct JobBridgePalette {
     var shellStroke: Color {
         isDarkMode
             ? Color.white.opacity(0.10)
-            : Color(red: 0.77, green: 0.82, blue: 0.90).opacity(0.72)
+            : Color.white.opacity(0.74)
     }
 
     var shellHighlight: Color {
@@ -151,7 +85,7 @@ struct JobBridgePalette {
     }
 
     var shellLowlight: Color {
-        isDarkMode ? Color.black.opacity(0.18) : Color(red: 0.73, green: 0.79, blue: 0.88).opacity(0.24)
+        isDarkMode ? Color.black.opacity(0.18) : Color(red: 0.58, green: 0.66, blue: 0.78).opacity(0.16)
     }
 
     var shellShadow: Color {
@@ -183,7 +117,47 @@ struct JobBridgePalette {
     }
 
     var primaryButtonStroke: Color {
-        isDarkMode ? Color.white.opacity(0.10) : Color.white.opacity(0.28)
+        isDarkMode ? Color.white.opacity(0.14) : Color.white.opacity(0.34)
+    }
+
+    var primaryButtonTint: Color {
+        brandBlue
+    }
+
+    var primaryButtonShadow: Color {
+        primaryButtonTint.opacity(isDarkMode ? 0.28 : 0.22)
+    }
+
+    var selectedControlFill: LinearGradient {
+        LinearGradient(
+            colors: isDarkMode
+                ? [
+                    Color.white.opacity(0.10),
+                    Color.white.opacity(0.06)
+                ]
+                : [
+                    Color.white.opacity(0.84),
+                    Color(red: 0.94, green: 0.96, blue: 1.0).opacity(0.72)
+                ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    var unselectedControlFill: LinearGradient {
+        LinearGradient(
+            colors: isDarkMode
+                ? [
+                    Color.white.opacity(0.07),
+                    Color.white.opacity(0.045)
+                ]
+                : [
+                    Color.white.opacity(0.76),
+                    Color.white.opacity(0.58)
+                ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
 
     var logoCore: Color {

@@ -10,7 +10,7 @@ import SwiftUI
 struct JobBridgePressableStyle: ButtonStyle {
     let pressedScale: CGFloat
 
-    init(pressedScale: CGFloat = 0.988) {
+    init(pressedScale: CGFloat = 0.96) {
         self.pressedScale = pressedScale
     }
 
@@ -18,7 +18,7 @@ struct JobBridgePressableStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? pressedScale : 1)
             .brightness(configuration.isPressed ? -0.015 : 0)
-            .animation(.snappy(duration: 0.16, extraBounce: 0.02), value: configuration.isPressed)
+            .animation(.snappy(duration: 0.18, extraBounce: 0), value: configuration.isPressed)
     }
 }
 
@@ -28,6 +28,10 @@ struct EntrySelectionCard: View {
     let subtitle: LocalizedStringKey
     let isSelected: Bool
     let action: () -> Void
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: JobBridgeTokens.controlCornerRadius, style: .continuous)
+    }
 
     var body: some View {
         Button(action: action) {
@@ -53,25 +57,27 @@ struct EntrySelectionCard: View {
             .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
             .background(selectionBackground)
             .overlay {
-                RoundedRectangle(cornerRadius: JobBridgeTokens.controlCornerRadius, style: .continuous)
+                shape
                     .strokeBorder(isSelected ? palette.selectionAccent.opacity(0.72) : palette.controlStroke, lineWidth: isSelected ? 1.5 : 1)
             }
             .scaleEffect(isSelected ? 1.012 : 1)
-            .shadow(color: isSelected ? palette.selectionAccent.opacity(0.18) : Color.black.opacity(0.10), radius: isSelected ? 24 : 12, x: 0, y: isSelected ? 12 : 8)
+            .contentShape(shape)
+            .shadow(color: isSelected ? palette.selectionAccent.opacity(0.18) : Color.black.opacity(0.08), radius: isSelected ? 24 : 12, x: 0, y: isSelected ? 12 : 8)
         }
-        .buttonStyle(JobBridgePressableStyle(pressedScale: 0.992))
+        .buttonStyle(JobBridgePressableStyle())
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .glassEffectTransition(.materialize)
     }
 
     private var selectionBackground: some View {
-        RoundedRectangle(cornerRadius: JobBridgeTokens.controlCornerRadius, style: .continuous)
+        shape
             .fill(selectionFill)
             .overlay {
-                RoundedRectangle(cornerRadius: JobBridgeTokens.controlCornerRadius, style: .continuous)
+                shape
                     .fill(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(palette.isDarkMode ? 0.05 : 0.22),
+                                Color.white.opacity(palette.isDarkMode ? 0.05 : 0.26),
                                 .clear,
                                 Color.black.opacity(palette.isDarkMode ? 0.05 : 0.02)
                             ],
@@ -85,10 +91,10 @@ struct EntrySelectionCard: View {
     private var selectionIndicator: some View {
         ZStack {
             Circle()
-                .fill(isSelected ? palette.selectionAccent : .clear)
+                .fill(isSelected ? palette.selectionAccent : Color.clear)
 
             Circle()
-                .strokeBorder(isSelected ? palette.selectionAccent.opacity(0.7) : palette.controlStroke, lineWidth: 1)
+                .strokeBorder(isSelected ? palette.selectionAccent.opacity(0.72) : palette.controlStroke, lineWidth: 1)
 
             if isSelected {
                 Image(systemName: "checkmark")
@@ -100,19 +106,7 @@ struct EntrySelectionCard: View {
     }
 
     private var selectionFill: LinearGradient {
-        LinearGradient(
-            colors: isSelected
-                ? [
-                    Color.white.opacity(palette.isDarkMode ? 0.12 : 0.82),
-                    Color.white.opacity(palette.isDarkMode ? 0.08 : 0.70)
-                ]
-                : [
-                    Color.white.opacity(palette.isDarkMode ? 0.09 : 0.78),
-                    Color.white.opacity(palette.isDarkMode ? 0.06 : 0.64)
-                ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        isSelected ? palette.selectedControlFill : palette.unselectedControlFill
     }
 }
 
@@ -136,13 +130,13 @@ struct JobBridgeInputSection<Content: View>: View {
             .frame(maxWidth: .infinity, minHeight: 72)
             .glassEffect(
                 isFocused
-                    ? Glass.regular.tint(palette.accent.opacity(0.18)).interactive()
+                    ? Glass.regular.tint(palette.selectionAccent.opacity(0.16)).interactive()
                     : Glass.regular.interactive(),
                 in: RoundedRectangle(cornerRadius: JobBridgeTokens.controlCornerRadius, style: .continuous)
             )
             .overlay {
                 RoundedRectangle(cornerRadius: JobBridgeTokens.controlCornerRadius, style: .continuous)
-                    .strokeBorder(isFocused ? palette.accent.opacity(0.55) : palette.controlStroke, lineWidth: 1)
+                    .strokeBorder(isFocused ? palette.selectionAccent.opacity(0.55) : palette.controlStroke, lineWidth: 1)
             }
             .glassEffectTransition(.materialize)
 
@@ -202,48 +196,54 @@ struct JobBridgeActionButton: View {
     let isEnabled: Bool
     let action: () -> Void
 
+    private var shape: Capsule {
+        Capsule()
+    }
+
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.title3.weight(.semibold))
+                .foregroundStyle(textColor)
+                .minimumScaleFactor(0.86)
+                .lineLimit(1)
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 60)
+                .padding(.horizontal, 18)
+                .frame(height: 60)
+                .contentShape(shape)
+                .glassEffect(glassStyle, in: shape)
+                .overlay {
+                    shape
+                        .strokeBorder(borderColor, lineWidth: 1)
+                }
+                .overlay {
+                    shape
+                        .strokeBorder(Color.white.opacity(role == .primary ? 0.18 : 0.08), lineWidth: 0.5)
+                        .blendMode(.plusLighter)
+                }
+                .overlay(alignment: .top) {
+                    shape
+                        .trim(from: 0.05, to: 0.45)
+                        .stroke(Color.white.opacity(role == .primary ? 0.26 : 0.14), lineWidth: 1)
+                        .blur(radius: 0.5)
+                        .padding(.horizontal, 18)
+                        .padding(.top, 5)
+                        .allowsHitTesting(false)
+                }
         }
         .buttonStyle(JobBridgePressableStyle())
         .disabled(!isEnabled)
-        .foregroundStyle(textColor)
-        .background {
-            Capsule()
-                .glassEffect(glassStyle, in: Capsule())
-                .overlay {
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(role == .primary ? 0.14 : 0.10),
-                                    .clear
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                }
-                .overlay {
-                    Capsule()
-                        .strokeBorder(borderColor, lineWidth: 1)
-                }
-        }
         .opacity(isEnabled ? 1 : 0.72)
-        .shadow(color: role == .primary ? palette.accent.opacity(isEnabled ? 0.24 : 0.10) : Color.black.opacity(0.08), radius: role == .primary ? 20 : 10, x: 0, y: role == .primary ? 12 : 8)
+        .shadow(color: buttonShadow, radius: role == .primary ? 22 : 10, x: 0, y: role == .primary ? 12 : 8)
         .glassEffectTransition(.materialize)
     }
 
     private var glassStyle: Glass {
         switch role {
         case .primary:
-            return Glass.regular.tint(isEnabled ? palette.accent : palette.disabledAccent).interactive(isEnabled)
+            return Glass.regular.tint((isEnabled ? palette.primaryButtonTint : palette.disabledAccent).opacity(0.82)).interactive(isEnabled)
         case .secondary:
-            return Glass.regular.interactive(isEnabled)
+            return Glass.regular.tint(Color.white.opacity(palette.isDarkMode ? 0.02 : 0.08)).interactive(isEnabled)
         }
     }
 
@@ -262,6 +262,15 @@ struct JobBridgeActionButton: View {
             return palette.primaryButtonStroke
         case .secondary:
             return palette.controlStroke
+        }
+    }
+
+    private var buttonShadow: Color {
+        switch role {
+        case .primary:
+            return isEnabled ? palette.primaryButtonShadow : palette.primaryButtonShadow.opacity(0.30)
+        case .secondary:
+            return Color.black.opacity(0.08)
         }
     }
 }

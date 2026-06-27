@@ -119,22 +119,24 @@ struct EntryFlowView: View {
     }
 
     private var stageShell: some View {
-        VStack(alignment: .leading, spacing: JobBridgeTokens.shellSpacing) {
-            EntryFlowHeader(
-                stage: model.stage,
-                palette: palette,
-                stageTransition: stageTransition
-            )
+        GlassEffectContainer(spacing: 22) {
+            VStack(alignment: .leading, spacing: JobBridgeTokens.shellSpacing) {
+                EntryFlowHeader(
+                    stage: model.stage,
+                    palette: palette,
+                    stageTransition: stageTransition
+                )
 
-            EntryFlowStageContent(
-                model: model,
-                palette: palette,
-                stageTransition: stageTransition,
-                focusedField: $focusedField,
-                onLoginSubmit: submitLogin
-            )
+                EntryFlowStageContent(
+                    model: model,
+                    palette: palette,
+                    stageTransition: stageTransition,
+                    focusedField: $focusedField,
+                    onLoginSubmit: submitLogin
+                )
 
-            stageActions
+                stageActions
+            }
         }
         .padding(.horizontal, JobBridgeTokens.shellHorizontalPadding)
         .padding(.vertical, JobBridgeTokens.shellVerticalPadding)
@@ -161,14 +163,7 @@ struct EntryFlowView: View {
                         .strokeBorder(palette.shellStroke, lineWidth: 1)
                 }
                 .shadow(color: palette.shellShadow, radius: 28, x: 0, y: 22)
-        }
-        .overlay(alignment: .topLeading) {
-            Circle()
-                .fill(palette.highlight.opacity(palette.isDarkMode ? 0.10 : 0.06))
-                .frame(width: 160, height: 160)
-                .blur(radius: 42)
-                .offset(x: -26, y: -40)
-                .allowsHitTesting(false)
+                .shadow(color: Color.white.opacity(palette.isDarkMode ? 0.02 : 0.26), radius: 18, x: -8, y: -10)
         }
     }
 
